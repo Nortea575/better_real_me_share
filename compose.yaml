@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: better-real-me-share:1.0.0
+    image: better-real-me-share:0.2.0
     restart: unless-stopped
     environment:
       REAL_ME_DATA_DIR: /data

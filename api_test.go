@@ -115,7 +115,7 @@ func (e *testEnv) createConnection(t *testing.T, admin, name string) (Connection
 
 func (e *testEnv) bind(t *testing.T, ticket string) (string, string) {
 	t.Helper()
-	response := e.request(t, http.MethodPost, e.route("/api/v1/bind"), map[string]string{"ticket": ticket, "agent_version": "1.0.0"}, "")
+	response := e.request(t, http.MethodPost, e.route("/api/v1/bind"), map[string]string{"ticket": ticket, "agent_version": "1.2.0"}, "")
 	if response.Code != http.StatusOK {
 		t.Fatalf("bind status = %d: %s", response.Code, response.Body.String())
 	}
@@ -296,7 +296,7 @@ func TestBindingExpiryReuseRebindRotationAndDelete(t *testing.T) {
 	if id != conn.ID {
 		t.Fatalf("bound connection id = %s, want %s", id, conn.ID)
 	}
-	reused := e.request(t, http.MethodPost, e.route("/api/v1/bind"), map[string]string{"ticket": ticket, "agent_version": "1.0.0"}, "")
+	reused := e.request(t, http.MethodPost, e.route("/api/v1/bind"), map[string]string{"ticket": ticket, "agent_version": "1.2.0"}, "")
 	if reused.Code != http.StatusGone {
 		t.Fatalf("reused ticket status = %d, want 410", reused.Code)
 	}
@@ -304,7 +304,7 @@ func TestBindingExpiryReuseRebindRotationAndDelete(t *testing.T) {
 	if _, err := e.store.db.Exec(`UPDATE connections SET binding_expires_at=? WHERE id=?`, time.Now().UTC().Add(-time.Minute).Format(time.RFC3339Nano), expiredConn.ID); err != nil {
 		t.Fatal(err)
 	}
-	expired := e.request(t, http.MethodPost, e.route("/api/v1/bind"), map[string]string{"ticket": expiredTicket, "agent_version": "1.0.0"}, "")
+	expired := e.request(t, http.MethodPost, e.route("/api/v1/bind"), map[string]string{"ticket": expiredTicket, "agent_version": "1.2.0"}, "")
 	if expired.Code != http.StatusGone {
 		t.Fatalf("expired ticket status = %d, want 410", expired.Code)
 	}
@@ -913,7 +913,7 @@ func TestPublicRefreshRunsOnlyOnVisitAndConcurrentGetsMerge(t *testing.T) {
 	info := e.request(t, http.MethodGet, e.route("/api/v1/info"), nil, "")
 	var infoBody map[string]any
 	decodeResponse(t, info, &infoBody)
-	if infoBody["service_version"] != "1.0.0" || infoBody["refresh_mode"] != "on_request" {
+	if infoBody["service_version"] != "0.2.0" || infoBody["refresh_mode"] != "on_request" {
 		t.Fatalf("unexpected service refresh info: %#v", infoBody)
 	}
 	server := newTrackedHTTPServer(e)

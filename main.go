@@ -18,7 +18,7 @@ import (
 	_ "time/tzdata"
 )
 
-const serviceVersion = "1.0.0"
+const serviceVersion = "0.2.0"
 
 type Config struct {
 	DataDir   string
